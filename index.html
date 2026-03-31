@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate My Pomfessor — Pomfret School</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-rmp">Rate My</span>
+        <span class="logo-pom">Pomfessor</span>
+      </a>
+      <div class="header-search">
+        <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input type="text" id="headerSearch" placeholder="Search faculty…" autocomplete="off" />
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero -->
+  <section class="hero">
+    <div class="container">
+      <h1>Find &amp; Rate Your Pomfessor</h1>
+      <p>Browse Pomfret School faculty and share your authentic experience</p>
+      <div class="hero-search">
+        <input type="text" id="heroSearch" placeholder="Search by teacher name…" autocomplete="off" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Faculty Grid -->
+  <section class="faculty-section">
+    <div class="container">
+      <div class="section-header">
+        <h2>
+          All Faculty
+          <span class="count-badge" id="facultyCount">67</span>
+        </h2>
+        <select class="sort-select" id="sortSelect">
+          <option value="name-asc">A → Z</option>
+          <option value="name-desc">Z → A</option>
+          <option value="rating-desc">Highest Rated</option>
+          <option value="rating-asc">Lowest Rated</option>
+        </select>
+      </div>
+      <div class="faculty-grid" id="facultyGrid"></div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Rate My Pomfessor &copy; 2026 &bull; Pomfret School &bull; All ratings are student-submitted</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    // ─── Render helpers ────────────────────────────────────────────────────────
+
+    function pillClass(rating) {
+      if (rating === null) return 'na';
+      if (rating >= 4.0)  return 'green';
+      if (rating >= 3.0)  return 'amber';
+      return 'red';
+    }
+
+    function renderCard(prof) {
+      const ratings = getRatings(prof.id);
+      const stats   = computeStats(ratings);
+      const name    = getFullName(prof);
+      const imgSrc  = getImagePath(prof.id);
+
+      const ratingDisplay = stats
+        ? `<span class="rating-pill ${pillClass(stats.avgQuality)}">${stats.avgQuality.toFixed(1)}</span>
+           <span class="card-meta">${stats.count} rating${stats.count !== 1 ? 's' : ''}</span>`
+        : `<span class="rating-pill na" style="font-size:.7rem;width:auto;padding:6px 10px;">No ratings</span>`;
+
+      const card = document.createElement('a');
+      card.className = 'faculty-card';
+      card.href = `professor.html?id=${encodeURIComponent(prof.id)}`;
+      card.dataset.name = name.toLowerCase();
+      card.dataset.rating = stats ? stats.avgQuality : -1;
+      card.innerHTML = `
+        <img class="faculty-card-photo"
+             src="${imgSrc}"
+             alt="${name}"
+             loading="lazy"
+             onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+        <div class="faculty-card-photo-placeholder" style="display:none;">👤</div>
+        <div class="faculty-card-body">
+          <div class="faculty-card-name">${name}</div>
+          <div class="faculty-card-rating">${ratingDisplay}</div>
+        </div>`;
+      return card;
+    }
+
+    // ─── State ────────────────────────────────────────────────────────────────
+
+    let query = '';
+    let sortVal = 'name-asc';
+
+    function getSortedFiltered() {
+      let list = FACULTY.filter(p =>
+        getFullName(p).toLowerCase().includes(query)
+      );
+
+      if (sortVal === 'name-asc')     list.sort((a, b) => a.lastName.localeCompare(b.lastName));
+      if (sortVal === 'name-desc')    list.sort((a, b) => b.lastName.localeCompare(a.lastName));
+      if (sortVal === 'rating-desc')  {
+        list.sort((a, b) => {
+          const sa = computeStats(getRatings(a.id));
+          const sb = computeStats(getRatings(b.id));
+          return (sb ? sb.avgQuality : -1) - (sa ? sa.avgQuality : -1);
+        });
+      }
+      if (sortVal === 'rating-asc')  {
+        list.sort((a, b) => {
+          const sa = computeStats(getRatings(a.id));
+          const sb = computeStats(getRatings(b.id));
+          const va = sa ? sa.avgQuality : 999;
+          const vb = sb ? sb.avgQuality : 999;
+          return va - vb;
+        });
+      }
+      return list;
+    }
+
+    function render() {
+      const grid = document.getElementById('facultyGrid');
+      grid.innerHTML = '';
+      const list = getSortedFiltered();
+
+      document.getElementById('facultyCount').textContent = list.length;
+
+      if (list.length === 0) {
+        grid.innerHTML = `
+          <div class="no-results">
+            <svg width="48" height="48" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+            <h3>No faculty found</h3>
+            <p>Try a different name</p>
+          </div>`;
+        return;
+      }
+
+      list.forEach(prof => grid.appendChild(renderCard(prof)));
+    }
+
+    // ─── Event listeners ──────────────────────────────────────────────────────
+
+    function syncSearch(val) {
+      query = val.toLowerCase().trim();
+      document.getElementById('heroSearch').value = val;
+      document.getElementById('headerSearch').value = val;
+      render();
+    }
+
+    document.getElementById('heroSearch').addEventListener('input', e => syncSearch(e.target.value));
+    document.getElementById('headerSearch').addEventListener('input', e => syncSearch(e.target.value));
+    document.getElementById('sortSelect').addEventListener('change', e => {
+      sortVal = e.target.value;
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

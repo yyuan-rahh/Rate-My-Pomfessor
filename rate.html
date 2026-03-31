@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rate a Professor — Rate My Pomfessor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Header -->
+  <header class="site-header">
+    <div class="container">
+      <a href="index.html" class="logo">
+        <span class="logo-rmp">Rate My</span>
+        <span class="logo-pom">Pomfessor</span>
+      </a>
+    </div>
+  </header>
+
+  <!-- Back bar -->
+  <div class="prof-back-bar">
+    <div class="container">
+      <a id="backLink" href="index.html" class="back-link">
+        <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+          <path d="M19 12H5M12 5l-7 7 7 7"/>
+        </svg>
+        Back to professor page
+      </a>
+    </div>
+  </div>
+
+  <!-- Rate Page -->
+  <div class="rate-page">
+    <div class="container">
+      <div class="rate-layout">
+
+        <!-- Professor header card -->
+        <div class="rate-prof-header" id="profHeader"></div>
+
+        <!-- Form -->
+        <form class="form-card" id="ratingForm" novalidate>
+
+          <!-- Section 1: Class -->
+          <div class="form-section">
+            <div class="form-section-title">Class Information</div>
+            <div class="form-group">
+              <label class="form-label" for="className">
+                Class Taken <span class="required">*</span>
+              </label>
+              <input type="text" id="className" class="form-input"
+                     placeholder="e.g. AP English, Calculus BC, US History…"
+                     maxlength="80" autocomplete="off" />
+              <div class="error-msg" id="classNameErr">Please enter the class you took.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="grade">Grade Received <span style="font-weight:400;color:var(--text-muted)">(optional)</span></label>
+              <select id="grade" class="form-select">
+                <option value="N/A">Prefer not to say</option>
+                <option value="A+">A+</option>
+                <option value="A">A</option>
+                <option value="A-">A−</option>
+                <option value="B+">B+</option>
+                <option value="B">B</option>
+                <option value="B-">B−</option>
+                <option value="C+">C+</option>
+                <option value="C">C</option>
+                <option value="C-">C−</option>
+                <option value="D">D</option>
+                <option value="F">F</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Section 2: Ratings -->
+          <div class="form-section">
+            <div class="form-section-title">Your Ratings</div>
+
+            <!-- Quality stars -->
+            <div class="form-group">
+              <label class="form-label">
+                Overall Quality <span class="required">*</span>
+              </label>
+              <div class="star-group">
+                <div class="star-rating" id="qualityStars" role="group" aria-label="Quality rating">
+                  <input type="radio" name="quality" id="q5" value="5" /><label for="q5" title="5 — Awesome">★</label>
+                  <input type="radio" name="quality" id="q4" value="4" /><label for="q4" title="4 — Great">★</label>
+                  <input type="radio" name="quality" id="q3" value="3" /><label for="q3" title="3 — Good">★</label>
+                  <input type="radio" name="quality" id="q2" value="2" /><label for="q2" title="2 — OK">★</label>
+                  <input type="radio" name="quality" id="q1" value="1" /><label for="q1" title="1 — Awful">★</label>
+                </div>
+                <div class="star-hint" id="qualityHint">Click a star to rate</div>
+              </div>
+              <div class="error-msg" id="qualityErr">Please select a quality rating.</div>
+            </div>
+
+            <!-- Difficulty -->
+            <div class="form-group">
+              <label class="form-label">
+                Difficulty <span class="required">*</span>
+              </label>
+              <div class="difficulty-wrap">
+                <div class="difficulty-track" id="diffTrack"></div>
+                <div class="diff-labels">
+                  <span>1 — Very Easy</span>
+                  <span>5 — Very Hard</span>
+                </div>
+              </div>
+              <div class="error-msg" id="diffErr">Please select a difficulty level.</div>
+            </div>
+
+            <!-- Would Take Again -->
+            <div class="form-group">
+              <label class="form-label">
+                Would you take this professor again? <span class="required">*</span>
+              </label>
+              <div class="wta-group">
+                <button type="button" class="wta-btn" id="wtaYes" data-val="yes">
+                  👍 Yes
+                </button>
+                <button type="button" class="wta-btn" id="wtaNo" data-val="no">
+                  👎 No
+                </button>
+              </div>
+              <div class="error-msg" id="wtaErr">Please select yes or no.</div>
+            </div>
+          </div>
+
+          <!-- Section 3: Tags -->
+          <div class="form-section">
+            <div class="form-section-title">Tags</div>
+            <div class="form-group">
+              <label class="form-label">Select tags that apply <span style="font-weight:400;color:var(--text-muted)">(choose up to 5)</span></label>
+              <div class="tags-grid" id="tagsGrid"></div>
+              <div class="tags-hint">These help other students understand what to expect.</div>
+            </div>
+          </div>
+
+          <!-- Section 4: Written Review -->
+          <div class="form-section">
+            <div class="form-section-title">Written Review</div>
+            <div class="form-group">
+              <label class="form-label" for="review">
+                Your Review <span class="required">*</span>
+              </label>
+              <textarea id="review" class="form-textarea"
+                        placeholder="Share your experience — what did you enjoy, what was challenging, and what would you tell a classmate considering this teacher?"
+                        maxlength="1000"></textarea>
+              <div style="display:flex;justify-content:space-between;margin-top:4px">
+                <div class="error-msg" id="reviewErr" style="display:none">Please write at least 20 characters.</div>
+                <span style="font-size:.78rem;color:var(--text-muted);margin-left:auto" id="charCount">0 / 1000</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Footer -->
+          <div class="form-footer">
+            <button type="button" class="btn-cancel" id="cancelBtn">Cancel</button>
+            <button type="submit" class="btn-submit">Submit Rating →</button>
+          </div>
+
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <p>Rate My Pomfessor &copy; 2026 &bull; Pomfret School</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script>
+    // ─── Init ─────────────────────────────────────────────────────────────────
+
+    const params = new URLSearchParams(window.location.search);
+    const profId = params.get('id');
+    const profPageHref = profId ? `professor.html?id=${encodeURIComponent(profId)}` : 'index.html';
+
+    document.getElementById('backLink').href = profPageHref;
+    document.getElementById('cancelBtn').addEventListener('click', () => {
+      window.location.href = profPageHref;
+    });
+
+    if (!profId) { window.location.href = 'index.html'; }
+    const prof = getProfessorById(profId);
+    if (!prof) { window.location.href = 'index.html'; }
+
+    // ─── Professor header ─────────────────────────────────────────────────────
+
+    const name   = getFullName(prof);
+    const imgSrc = getImagePath(prof.id);
+    document.title = `Rate ${name} — Rate My Pomfessor`;
+
+    document.getElementById('profHeader').innerHTML = `
+      <img class="rate-prof-photo"
+           src="${imgSrc}" alt="${name}"
+           onerror="this.style.display='none';this.nextElementSibling.style.display='flex'" />
+      <div class="rate-prof-photo-placeholder" style="display:none;">👤</div>
+      <div>
+        <div class="rate-prof-name">Rating ${name}</div>
+        <div class="rate-prof-sub">Faculty at Pomfret School</div>
+      </div>`;
+
+    // ─── Tags ─────────────────────────────────────────────────────────────────
+
+    const tagsGrid = document.getElementById('tagsGrid');
+    TAGS.forEach((tag, i) => {
+      const id = `tag_${i}`;
+      const inp = document.createElement('input');
+      inp.type = 'checkbox';
+      inp.className = 'tag-option';
+      inp.id = id;
+      inp.value = tag;
+      inp.name = 'tags';
+      const lbl = document.createElement('label');
+      lbl.className = 'tag-label';
+      lbl.htmlFor = id;
+      lbl.textContent = tag;
+
+      inp.addEventListener('change', () => enforceMaxTags());
+      tagsGrid.appendChild(inp);
+      tagsGrid.appendChild(lbl);
+    });
+
+    function enforceMaxTags() {
+      const checked = tagsGrid.querySelectorAll('.tag-option:checked');
+      if (checked.length >= 5) {
+        tagsGrid.querySelectorAll('.tag-option:not(:checked)').forEach(el => el.disabled = true);
+      } else {
+        tagsGrid.querySelectorAll('.tag-option').forEach(el => el.disabled = false);
+      }
+    }
+
+    // ─── Difficulty buttons ───────────────────────────────────────────────────
+
+    const diffTrack = document.getElementById('diffTrack');
+    let selectedDiff = null;
+    const diffColors = ['', 'selected-easy', 'selected-easy', 'selected-medium', 'selected-hard', 'selected-hard'];
+
+    [1, 2, 3, 4, 5].forEach(n => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'diff-btn';
+      btn.textContent = n;
+      btn.dataset.val = n;
+      btn.addEventListener('click', () => {
+        selectedDiff = n;
+        diffTrack.querySelectorAll('.diff-btn').forEach(b => {
+          b.className = 'diff-btn';
+        });
+        btn.classList.add(diffColors[n]);
+        document.getElementById('diffErr').classList.remove('visible');
+      });
+      diffTrack.appendChild(btn);
+    });
+
+    // ─── Would Take Again ─────────────────────────────────────────────────────
+
+    let selectedWTA = null;
+    document.getElementById('wtaYes').addEventListener('click', () => setWTA(true));
+    document.getElementById('wtaNo').addEventListener('click',  () => setWTA(false));
+
+    function setWTA(val) {
+      selectedWTA = val;
+      document.getElementById('wtaYes').className = val ? 'wta-btn selected-yes' : 'wta-btn';
+      document.getElementById('wtaNo').className  = val ? 'wta-btn' : 'wta-btn selected-no';
+      document.getElementById('wtaErr').classList.remove('visible');
+    }
+
+    // ─── Quality stars hint ───────────────────────────────────────────────────
+
+    const hints = ['', '1 — Awful', '2 — OK', '3 — Good', '4 — Great', '5 — Awesome'];
+    document.querySelectorAll('.star-rating input').forEach(inp => {
+      inp.addEventListener('change', () => {
+        document.getElementById('qualityHint').textContent = hints[inp.value];
+        document.getElementById('qualityErr').classList.remove('visible');
+      });
+    });
+
+    // ─── Char counter ─────────────────────────────────────────────────────────
+
+    const reviewTA = document.getElementById('review');
+    reviewTA.addEventListener('input', () => {
+      document.getElementById('charCount').textContent = `${reviewTA.value.length} / 1000`;
+      if (reviewTA.value.length >= 20) {
+        document.getElementById('reviewErr').classList.remove('visible');
+        reviewTA.classList.remove('input-error');
+      }
+    });
+
+    // ─── Validation & Submit ──────────────────────────────────────────────────
+
+    document.getElementById('ratingForm').addEventListener('submit', e => {
+      e.preventDefault();
+      let valid = true;
+
+      const className = document.getElementById('className').value.trim();
+      if (!className) {
+        document.getElementById('classNameErr').classList.add('visible');
+        document.getElementById('className').classList.add('input-error');
+        valid = false;
+      } else {
+        document.getElementById('classNameErr').classList.remove('visible');
+        document.getElementById('className').classList.remove('input-error');
+      }
+
+      const qualityInput = document.querySelector('input[name="quality"]:checked');
+      if (!qualityInput) {
+        document.getElementById('qualityErr').classList.add('visible');
+        valid = false;
+      }
+
+      if (selectedDiff === null) {
+        document.getElementById('diffErr').classList.add('visible');
+        valid = false;
+      }
+
+      if (selectedWTA === null) {
+        document.getElementById('wtaErr').classList.add('visible');
+        valid = false;
+      }
+
+      const reviewText = reviewTA.value.trim();
+      if (reviewText.length < 20) {
+        document.getElementById('reviewErr').style.display = 'block';
+        document.getElementById('reviewErr').classList.add('visible');
+        reviewTA.classList.add('input-error');
+        valid = false;
+      } else {
+        document.getElementById('reviewErr').classList.remove('visible');
+        reviewTA.classList.remove('input-error');
+      }
+
+      if (!valid) {
+        // Scroll to first error
+        const firstErr = document.querySelector('.input-error, .error-msg.visible');
+        if (firstErr) firstErr.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        return;
+      }
+
+      const tags = Array.from(document.querySelectorAll('.tag-option:checked')).map(el => el.value);
+      const grade = document.getElementById('grade').value;
+
+      const rating = {
+        professorId:    prof.id,
+        className,
+        grade,
+        quality:        parseInt(qualityInput.value, 10),
+        difficulty:     selectedDiff,
+        wouldTakeAgain: selectedWTA,
+        tags,
+        review:         reviewText,
+      };
+
+      saveRating(rating);
+      showToast('Rating submitted! Thank you 🎉');
+      setTimeout(() => { window.location.href = profPageHref; }, 1400);
+    });
+
+    // ─── Toast ────────────────────────────────────────────────────────────────
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 3000);
+    }
+  </script>
+</body>
+</html>
