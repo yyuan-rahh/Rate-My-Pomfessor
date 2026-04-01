@@ -64,7 +64,7 @@
     const prof = getProfessorById(profId);
     if (!prof) {
       document.getElementById('profHero').innerHTML =
-        '<div class="container" style="padding:48px 0;color:var(--text-muted)">Professor not found. <a href="index.html" style="color:var(--blue)">Go back</a></div>';
+        '<div class="container" style="padding:48px 0;color:var(--text-muted)">Professor not found. <a href="index.html" style="color:var(--brand)">Go back</a></div>';
     } else {
       init(prof);
     }
@@ -161,7 +161,7 @@
           <div class="dist-row">
             <div class="dist-label">${label} ${n}</div>
             <div class="dist-bar-wrap">
-              <div class="dist-bar" style="width:${pct}%;background:var(--blue-light)"></div>
+              <div class="dist-bar" style="width:${pct}%;background:var(--brand-light)"></div>
             </div>
             <div class="dist-count">${count}</div>
           </div>`;
